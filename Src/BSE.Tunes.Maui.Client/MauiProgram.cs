@@ -18,7 +18,7 @@ namespace BSE.Tunes.Maui.Client
                 .UseMauiApp<App>()
                 .UseFFImageLoading()
                 .UseBSEControls()
-                .UseMauiCommunityToolkitMediaElement()
+                .UseMauiCommunityToolkitMediaElement(isAndroidForegroundServiceEnabled: false)
                 .UseBSEMediaElementExtension()
                 .UsePrism(prism =>
                 {
