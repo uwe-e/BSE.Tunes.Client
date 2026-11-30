@@ -28,7 +28,7 @@
     <ApplicationId>com.bsetunes.bse.tunes.maui.client</ApplicationId>
 
     <!-- Versions -->
-    <ApplicationDisplayVersion>1.0.7</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>1.0.8</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
@@ -65,6 +65,10 @@
     <CodesignKey>iPhone Distribution</CodesignKey>
     <CodesignProvision></CodesignProvision>
     <ProvisioningType>manual</ProvisioningType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)'=='net10.0-ios'">
+    <CodesignKey>Apple Development: Created via API (HJ33TCN7C3)</CodesignKey>
+    <CodesignProvision>VS: com.bsetunes.client Development</CodesignProvision>
   </PropertyGroup>
   
   <ItemGroup>
