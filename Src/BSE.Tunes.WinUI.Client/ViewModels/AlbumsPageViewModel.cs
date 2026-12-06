@@ -62,6 +62,8 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
 
             try
             {
+                GenreItems.Clear();
+
                 GenreItems.Add(new FlyoutItem
                 {
                     Text = _selectedGenre.Name,
@@ -85,7 +87,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                 }
 
                 SelectedGenreItem = GenreItems.First();
-                int? selectedGenreId = _selectionStateStore.SelectedGenreId;
+                int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
                 if (selectedGenreId.HasValue)
                 {
                     SelectedGenreItem = GenreItems.First(g => g.Data is Genre genre && genre.Id == selectedGenreId.Value );
@@ -171,7 +173,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                 {
                     _selectedGenre = genre;
                     // Store the selected genre 
-                    _selectionStateStore.SelectedGenreId = _selectedGenre.Id;
+                    await _selectionStateStore.SetSelectedGenreIdAsync(_selectedGenre.Id);
                     await LoadAlbumsAsync(genre.Id == 0 ? null : genre.Name);
                 }
                 finally

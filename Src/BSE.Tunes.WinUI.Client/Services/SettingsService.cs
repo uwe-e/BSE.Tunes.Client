@@ -102,7 +102,7 @@ namespace BSE.Tunes.WinUI.Client.Services
         /// </summary>
         private async Task ClearUserDataSilentlyAsync()
         {
-            _selectionStateStore.SelectedGenreId = 0;
+            await _selectionStateStore.SetSelectedGenreIdAsync(0);
             
             User = null;
             await SetUserTokenAsync(null);

@@ -6,12 +6,6 @@
 
         private const string SelectedGenreIdSettingsKey = "SelectedGenreId";
 
-        public int? SelectedGenreId 
-        { 
-            get => GetSelectedGenreIdAsync().GetAwaiter().GetResult(); 
-            set => SetSelectedGenreIdAsync(value).GetAwaiter().GetResult(); 
-        }
-
         public async Task<int?> GetSelectedGenreIdAsync()
         {
             return await _localSettingsService.ReadSettingAsync<int?>(SelectedGenreIdSettingsKey);

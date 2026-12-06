@@ -14,7 +14,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         private readonly IResourceService _resourceService;
 
         [ObservableProperty]
-        public partial string Text { get; set; } 
+        public partial string Text { get; set; } = string.Empty;
 
         public RandomPlayerViewModel(
             IDataService dataService,
@@ -36,7 +36,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         {
             IsBusy = true;
 
-            int? selectedGenreId = _selectionStateStore.SelectedGenreId;
+            int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
 
             Track? track = await _mediaManager.LoadRandomPlaylistAsync(selectedGenreId == 0 ? null : selectedGenreId);
             if (track != null)
