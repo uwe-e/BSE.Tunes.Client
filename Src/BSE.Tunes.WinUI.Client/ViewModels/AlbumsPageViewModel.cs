@@ -90,8 +90,11 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                 int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
                 if (selectedGenreId.HasValue)
                 {
-                    SelectedGenreItem = GenreItems.First(g => g.Data is Genre genre && genre.Id == selectedGenreId.Value );
-                    _selectedGenre = SelectedGenreItem.Data as Genre ?? _selectedGenre;
+                    SelectedGenreItem = GenreItems.FirstOrDefault(g => g.Data is Genre genre && genre.Id == selectedGenreId.Value) ?? GenreItems.First();
+                    if (_selectedGenre.Id != selectedGenreId.Value)
+                    {
+                        _selectedGenre = SelectedGenreItem.Data as Genre ?? _selectedGenre;
+                    }
                 }
                 
                 await LoadAlbumsAsync(_selectedGenre.Id == 0 ? null : _selectedGenre.Name);
