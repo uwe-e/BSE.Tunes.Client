@@ -9,6 +9,7 @@
     xmlns:models="using:BSE.Tunes.WinUI.Client.Models"
     xmlns:extensions="using:BSE.Tunes.WinUI.Client.Extensions"
     xmlns:controls="using:BSE.Tunes.WinUI.Client.Controls"
+    xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
     NavigationCacheMode="Required"
     mc:Ignorable="d">
 
@@ -31,24 +32,46 @@
                 </Button>
                 <StackPanel Grid.Column="1" Orientation="Horizontal"
                             HorizontalAlignment="Right" Spacing="12">
-                    <TextBlock x:Uid="AlbumsPage_FilterPanel_TxtGenre" Text="Genre:" VerticalAlignment="Center"/>
-                    <Button x:Name="buttonGenreSelection" VerticalAlignment="Center">
-                        <Button.Flyout>
-                            <Flyout extensions:FlyoutExtensions.Parent="{x:Bind buttonGenreSelection}"
-                                    extensions:FlyoutExtensions.ItemsSource="{x:Bind ViewModel.GenreItems}"
-                                    extensions:FlyoutExtensions.ItemCommand="{x:Bind ViewModel.GenreItemClickedCommand}">
-                                <extensions:FlyoutExtensions.ItemTemplate>
-                                    <DataTemplate x:DataType="models:FlyoutItem">
-                                        <controls:MenuFlyoutItem Text="{x:Bind Text}"/>
-                                    </DataTemplate>
-                                </extensions:FlyoutExtensions.ItemTemplate>
+
+                    <DropDownButton>
+                        <DropDownButton.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock x:Uid="AlbumsPage_FilterPanel_TxtGenre" Text="Genre:" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedGenreItem.Text, Mode=OneWay}" 
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" 
+                                           FontWeight="SemiBold" />
+                            </StackPanel>
+                        </DropDownButton.Content>
+
+                        <DropDownButton.Flyout>
+                            <Flyout x:Name="GenreFlyout" Placement="BottomEdgeAlignedLeft">
+                                <Flyout.FlyoutPresenterStyle>
+                                    <Style TargetType="FlyoutPresenter">
+                                        <Setter Property="Margin" Value="0,-4,0,0" />
+                                        <Setter Property="Padding" Value="4" />
+                                    </Style>
+                                </Flyout.FlyoutPresenterStyle>
+
+                                <ListView ItemsSource="{x:Bind ViewModel.GenreItems}" 
+                                          SelectedItem="{x:Bind ViewModel.SelectedGenreItem, Mode=TwoWay}"
+                                          SelectionMode="Single"
+                                          IsItemClickEnabled="True">
+                                    <interactivity:Interaction.Behaviors>
+                                        <interactivity:EventTriggerBehavior EventName="ItemClick">
+                                            <interactivity:InvokeCommandAction Command="{x:Bind ViewModel.GenreItemClickedCommand}"
+                                                                               InputConverter="{StaticResource ItemClickEventArgsConverter}"/>
+                                            <interactivity:CallMethodAction TargetObject="{x:Bind GenreFlyout}" MethodName="Hide"/>
+                                        </interactivity:EventTriggerBehavior>
+                                    </interactivity:Interaction.Behaviors>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:FlyoutItem">
+                                            <TextBlock Text="{x:Bind Text}" />
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
                             </Flyout>
-                        </Button.Flyout>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Foreground="{StaticResource SystemAccentColor}" Text="{x:Bind ViewModel.SelectedGenre.Name, Mode=OneWay}" VerticalAlignment="Center"/>
-                            <FontIcon Glyph="&#xE70D;" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
                 </StackPanel>
             </Grid>
             <GridView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"

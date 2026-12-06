@@ -87,6 +87,27 @@ public abstract class MediaManagerBase : IMediaManager
         _mediaService.Play();
     }
 
+    public async Task<Track?> LoadRandomPlaylistAsync(int? genreId = null)
+    {
+        IList<int> trackIds = await _dataService.GetTrackIdsByGenre(genreId) ?? [];
+        ObservableCollection<int> randomizedTrackIds = new ObservableCollection<int>(trackIds).ToRandomCollection();
+        Playlist = randomizedTrackIds.ToNavigableCollection();
+
+        int trackId = randomizedTrackIds.FirstOrDefault();
+        return trackId > 0 ? await _dataService.GetTrackById(trackId) : null;
+    }
+
+    public async Task PlayRandomAsync()
+    {
+        if (!CanPlay())
+        {
+            return;
+        }
+
+        ObservableCollection<int> randomizedTrackIds = new ObservableCollection<int>(Playlist).ToRandomCollection();
+        await PlayTracksAsync(randomizedTrackIds, PlayerMode.Random);
+    }
+
     public async Task PlayTracksAsync(PlayerMode playerMode)
     {
         PlayerMode = playerMode;

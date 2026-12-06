@@ -1,9 +1,8 @@
-﻿using BSE.Tunes.Shared.Services.Extensions;
+﻿using BSE.Tunes.WinUI.Client.Contracts.Services;
 using BSE.Tunes.WinUI.Client.Messages;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using System.Collections.ObjectModel;
 
 namespace BSE.Tunes.WinUI.Client.ViewModels
 {
@@ -11,24 +10,22 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
     {
         private readonly IDataService _dataService;
         private readonly IMediaManager _mediaManager;
-        private readonly IMessenger _messenger;
-        private readonly Contracts.Services.IResourceService _resourceService;
-        private ObservableCollection<int> _trackIds;
-        
-        [ObservableProperty]
-        private string _text;
+        private readonly ISelectionStateStore _selectionStateStore;
+        private readonly IResourceService _resourceService;
 
         [ObservableProperty]
-        private bool _isBusy;
+        public partial string Text { get; set; } 
 
         public RandomPlayerViewModel(
             IDataService dataService,
             IMediaManager mediaManager,
             IMessenger messenger,
-            Contracts.Services.IResourceService resourceService) : base(messenger)
+            ISelectionStateStore selectionStateStore,
+            IResourceService resourceService) : base(messenger)
         {
             _dataService = dataService;
             _mediaManager = mediaManager;
+            _selectionStateStore = selectionStateStore;
             _resourceService = resourceService;
 
             Initialize();
@@ -39,22 +36,12 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         {
             IsBusy = true;
 
-            ObservableCollection<int> trackIds = new(
-                await _dataService.GetTrackIdsByGenre() ?? []
-            );
-            if (trackIds != null)
+            int? selectedGenreId = _selectionStateStore.SelectedGenreId;
+
+            Track? track = await _mediaManager.LoadRandomPlaylistAsync(selectedGenreId == 0 ? null : selectedGenreId);
+            if (track != null)
             {
-                _trackIds = trackIds.ToRandomCollection();
-                int trackId = _trackIds.FirstOrDefault();
-                if (trackId > 0)
-                {
-                    var track = await _dataService.GetTrackById(trackId);
-                    if (track != null)
-                    {
-                        Messenger.Send(new TrackChangedMessage(track));
-                    }
-                }
-                _mediaManager.Playlist = _trackIds.ToNavigableCollection();
+                Messenger.Send(new TrackChangedMessage(track));
             }
 
             await LoadSystemInfo();
@@ -74,17 +61,13 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
 
         private bool CanPlayRandom()
         {
-            return _trackIds?.Count > 0;
+            return _mediaManager.CanPlay();
         }
 
         [RelayCommand(CanExecute = nameof(CanPlayRandom))]
         private async Task ButtonPlayRandomAsync()
         {
-            _trackIds = _trackIds?.ToRandomCollection();
-            if (_trackIds != null)
-            {
-                await _mediaManager.PlayTracksAsync(new ObservableCollection<int>(_trackIds), PlayerMode.Random);
-            }
+            await _mediaManager.PlayRandomAsync();
         }
     }
 }

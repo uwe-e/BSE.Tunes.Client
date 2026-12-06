@@ -16,6 +16,7 @@ public partial class ShellViewModel : ObservableRecipient
     private readonly IDataService _dataService;
     private readonly ILocalSettingsService _localSettingsService;
     private bool _isPaneStateInitialized;
+    private long _suggestionRequestVersion;
 
     [ObservableProperty]
     public partial bool IsBackEnabled { get; set; }
@@ -118,16 +119,22 @@ public partial class ShellViewModel : ObservableRecipient
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task QueryTextChanged(AutoSuggestionBoxTextChangeReason? reason)
     {
+        var requestVersion = ++_suggestionRequestVersion;
         if (reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
-            IList<string>? suggestions = null;
-            if (!string.IsNullOrEmpty(QueryText) && QueryText.Length >= 3)
+            SearchSuggestions = null;
+            var queryText = QueryText;
+            if (!string.IsNullOrEmpty(queryText) && queryText.Length >= 3)
             {
-                suggestions = await _dataService.GetSearchSuggestions(QueryText, 10);
-                SearchSuggestions = suggestions;
+                var suggestions = await _dataService.GetSearchSuggestions(queryText, 10);
+                // Ignore results superseded by a text change or query submission.
+                if (requestVersion == _suggestionRequestVersion && QueryText == queryText)
+                {
+                    SearchSuggestions = suggestions;
+                }
             }
         }
         else if (reason == AutoSuggestionBoxTextChangeReason.ProgrammaticChange)
@@ -139,12 +146,15 @@ public partial class ShellViewModel : ObservableRecipient
     [RelayCommand]
     private async Task QuerySubmitted(AutoSuggestBoxQuerySubmittedEventArgs args)
     {
+        ++_suggestionRequestVersion;
         var queryText = args?.QueryText;
         if (!string.IsNullOrEmpty(queryText))
         {
+            SearchSuggestions = null;
+            QueryText = string.Empty;
             await NavigationService.NavigateToAsync(nameof(SearchPage), queryText, false);
 
-            QueryText = string.Empty;
+
         }
     }
 }

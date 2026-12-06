@@ -4,8 +4,9 @@ using Windows.Security.Credentials;
 
 namespace BSE.Tunes.WinUI.Client.Services
 {
-    public class SettingsService : ISettingsServiceExtended
+    public class SettingsService(ISelectionStateStore selectionStateStore) : ISettingsServiceExtended
     {
+        private readonly ISelectionStateStore _selectionStateStore = selectionStateStore;
         private const string UserAccessToken = "user_token";
         private const string ResourceName = "BSE.Tunes.WinUI.Client";
         
@@ -101,6 +102,8 @@ namespace BSE.Tunes.WinUI.Client.Services
         /// </summary>
         private async Task ClearUserDataSilentlyAsync()
         {
+            _selectionStateStore.SelectedGenreId = 0;
+            
             User = null;
             await SetUserTokenAsync(null);
         }

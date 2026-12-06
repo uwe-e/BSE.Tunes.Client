@@ -1,8 +1,6 @@
 ﻿using BSE.Tunes.Maui.Client.Events;
 using BSE.Tunes.Maui.Client.Services;
-using BSE.Tunes.Shared.Services.Extensions;
 using BSE.Tunes.Shared.Services.Media;
-using System.Collections.ObjectModel;
 
 namespace BSE.Tunes.Maui.Client.ViewModels
 {
@@ -12,7 +10,6 @@ namespace BSE.Tunes.Maui.Client.ViewModels
         private readonly IMediaManager _mediaManager;
         private readonly IResourceService _resourceService;
         private readonly IDataService _dataService;
-        private ObservableCollection<int> _trackIds;
         private DelegateCommand _playRandomCommand;
         private string _text;
 
@@ -51,25 +48,13 @@ namespace BSE.Tunes.Maui.Client.ViewModels
 
         private async Task LoadDataAsync()
         {
-            ObservableCollection<int> trackIds = new(
-                //When GetTrackIdsByGenre returns null, we fallback to an empty list
-                await _dataService.GetTrackIdsByGenre() ?? []
-            );
-            if (trackIds != null)
+            Track track = await _mediaManager.LoadRandomPlaylistAsync();
+            if (track != null)
             {
-                _trackIds = trackIds.ToRandomCollection();
-                int trackId = _trackIds.FirstOrDefault();
-                if (trackId > 0)
-                {
-                    var track = await _dataService.GetTrackById(trackId);
-                    if (track != null)
-                    {
-                        _eventAggregator.GetEvent<TrackChangedEvent>().Publish(track);
-                    }
-                }
-                _mediaManager.Playlist = _trackIds.ToNavigableCollection();
-                PlayRandomCommand.RaiseCanExecuteChanged();
+                _eventAggregator.GetEvent<TrackChangedEvent>().Publish(track);
             }
+
+            PlayRandomCommand.RaiseCanExecuteChanged();
             await LoadSystemInfo();
 
             IsBusy = false;
@@ -84,16 +69,12 @@ namespace BSE.Tunes.Maui.Client.ViewModels
 
         private bool CanPlayRandom()
         {
-            return _trackIds?.Count > 0;
+            return _mediaManager.CanPlay();
         }
 
         private async Task PlayRandomAsync()
         {
-            _trackIds = _trackIds?.ToRandomCollection();
-            if (_trackIds != null)
-            {
-                await _mediaManager.PlayTracksAsync(new ObservableCollection<int>(_trackIds), PlayerMode.Random);
-            }
+            await _mediaManager.PlayRandomAsync();
         }
     }
 }
