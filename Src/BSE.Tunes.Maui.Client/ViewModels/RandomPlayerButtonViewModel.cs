@@ -74,7 +74,10 @@ namespace BSE.Tunes.Maui.Client.ViewModels
 
         private async Task PlayRandomAsync()
         {
-            await _mediaManager.PlayRandomAsync();
+            if (await _mediaManager.LoadRandomPlaylistAsync() is not null)
+            {
+                await _mediaManager.PlayRandomAsync();
+            }
         }
     }
 }

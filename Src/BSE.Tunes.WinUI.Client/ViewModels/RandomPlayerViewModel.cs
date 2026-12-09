@@ -67,7 +67,11 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         [RelayCommand(CanExecute = nameof(CanPlayRandom))]
         private async Task ButtonPlayRandomAsync()
         {
-            await _mediaManager.PlayRandomAsync();
+            int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
+            if (await _mediaManager.LoadRandomPlaylistAsync(selectedGenreId == 0 ? null : selectedGenreId) is not null)
+            {
+                await _mediaManager.PlayRandomAsync();
+            }
         }
     }
 }
