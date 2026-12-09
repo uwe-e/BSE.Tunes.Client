@@ -52,7 +52,7 @@
     <CodesignProvision></CodesignProvision>
     <ProvisioningType>manual</ProvisioningType>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(TargetFramework)'=='net10.0-ios'">
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' and '$(TargetFramework)' == 'net10.0-ios'">
     <CodesignKey>Apple Development: Created via API (HJ33TCN7C3)</CodesignKey>
     <CodesignProvision>VS: com.bsetunes.client Development</CodesignProvision>
   </PropertyGroup>
