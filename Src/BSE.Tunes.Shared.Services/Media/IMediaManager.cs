@@ -19,9 +19,11 @@ namespace BSE.Tunes.Shared.Services.Media
         
         bool CanPlay();
         void Play();
+        Task<Track?> LoadRandomPlaylistAsync(int? genreId = null);
+        Task PlayRandomAsync();
         Task PlayTracksAsync(PlayerMode playerMode);
         Task PlayTracksAsync(ObservableCollection<int> trackIds, PlayerMode playerMode);
-        
+
         bool CanPlayPreviousTrack();
         Task PlayPreviousTrackAsync();
         

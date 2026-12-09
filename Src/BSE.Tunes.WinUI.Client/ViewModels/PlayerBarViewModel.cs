@@ -1,4 +1,5 @@
-﻿using BSE.Tunes.WinUI.Client.Messages;
+﻿using BSE.Tunes.WinUI.Client.Contracts.Services;
+using BSE.Tunes.WinUI.Client.Messages;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -13,7 +14,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         private readonly IImageService _imageService;
         private readonly IMediaManager _mediaManager;
         private readonly IMessenger _messenger;
-
+        private readonly ISelectionStateStore _selectionStateStore;
         [ObservableProperty]
         private BitmapImage? _coverSource;
 
@@ -42,7 +43,8 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
             IDataService dataService,
             IImageService imageService,
             IMediaManager mediaManager,
-            IMessenger messenger)
+            IMessenger messenger,
+            ISelectionStateStore selectionStateStore)
         {
             _dataService = dataService;
             _imageService = imageService;
@@ -51,7 +53,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
             _mediaManager.PlayerStateChanged += HandleMediaManagerPlayerStateChanged;
             _mediaManager.PlaylistCollectionChanged += HandlePlaylistCollectionChanged;
             _messenger = messenger;
-
+            _selectionStateStore = selectionStateStore;
             _messenger.Register<PlayerBarViewModel, TrackChangedMessage>(this, (r, m) =>
             {
                 if (m.Track != null)
@@ -138,6 +140,14 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                     CoverSource = new BitmapImage(coverSource);
                 }
             }
+        }
+
+        [RelayCommand]
+        private async Task PlayRandomAsync()
+        {
+            int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
+            await _mediaManager.LoadRandomPlaylistAsync(selectedGenreId == 0 ? null : selectedGenreId);
+            await _mediaManager.PlayRandomAsync();
         }
 
         [RelayCommand]

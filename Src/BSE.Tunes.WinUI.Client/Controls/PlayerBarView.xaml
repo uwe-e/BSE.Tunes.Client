@@ -168,7 +168,8 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Button x:Name="ButtonPlayRandom" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                <Button x:Name="ButtonPlayRandom" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0"
+                        Command="{x:Bind ViewModel.PlayRandomCommand}">
                     <FontIcon Glyph="&#xE8B1;" />
                 </Button>
                 <Button x:Name="ButtonPlayPrevious"
