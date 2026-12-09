@@ -108,8 +108,8 @@ public abstract class MediaManagerBase : IMediaManager
             return;
         }
 
-        ObservableCollection<int> randomizedTrackIds = new ObservableCollection<int>(Playlist).ToRandomCollection();
-        await PlayTracksAsync(randomizedTrackIds, PlayerMode.Random);
+        ObservableCollection<int> preparedTrackIds = new ObservableCollection<int>(Playlist);
+        await PlayTracksAsync(preparedTrackIds, PlayerMode.Random);
     }
 
     public async Task PlayTracksAsync(PlayerMode playerMode)

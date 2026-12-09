@@ -91,6 +91,10 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                 if (selectedGenreId.HasValue)
                 {
                     SelectedGenreItem = GenreItems.FirstOrDefault(g => g.Data is Genre genre && genre.Id == selectedGenreId.Value) ?? GenreItems.First();
+                    if (SelectedGenreItem.Data is Genre selectedGenre && selectedGenre.Id != selectedGenreId.Value)
+                    {
+                        await _selectionStateStore.SetSelectedGenreIdAsync(selectedGenre.Id);
+                    }
                     if (_selectedGenre.Id != selectedGenreId.Value)
                     {
                         _selectedGenre = SelectedGenreItem.Data as Genre ?? _selectedGenre;

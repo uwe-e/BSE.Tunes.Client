@@ -33,7 +33,7 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal"
                             HorizontalAlignment="Right" Spacing="12">
 
-                    <DropDownButton>
+                    <DropDownButton IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolNegationConverter}}">
                         <DropDownButton.Content>
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock x:Uid="AlbumsPage_FilterPanel_TxtGenre" Text="Genre:" />
