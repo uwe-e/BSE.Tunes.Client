@@ -102,10 +102,17 @@ namespace BSE.Tunes.WinUI.Client.Services
         /// </summary>
         private async Task ClearUserDataSilentlyAsync()
         {
-            await _selectionStateStore.SetSelectedGenreIdAsync(0);
-            
             User = null;
             await SetUserTokenAsync(null);
+
+            try
+            {
+                await _selectionStateStore.SetSelectedGenreIdAsync(0);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to reset selected genre: {ex.Message}");
+            }
         }
     }
 }
