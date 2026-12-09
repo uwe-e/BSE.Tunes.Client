@@ -91,10 +91,10 @@ public abstract class MediaManagerBase : IMediaManager
     {
         IList<int> trackIds = await _dataService.GetTrackIdsByGenre(genreId) ?? [];
         ObservableCollection<int> randomizedTrackIds = new ObservableCollection<int>(trackIds).ToRandomCollection();
-        Playlist = randomizedTrackIds.ToNavigableCollection();
-
         int trackId = randomizedTrackIds.FirstOrDefault();
-        return trackId > 0 ? await _dataService.GetTrackById(trackId) : null;
+        Track? track = trackId > 0 ? await _dataService.GetTrackById(trackId) : null;
+        Playlist = randomizedTrackIds.ToNavigableCollection();
+        return track;
     }
 
     public async Task PlayRandomAsync()
