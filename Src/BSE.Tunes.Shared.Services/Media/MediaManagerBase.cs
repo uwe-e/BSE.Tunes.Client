@@ -93,7 +93,11 @@ public abstract class MediaManagerBase : IMediaManager
         ObservableCollection<int> randomizedTrackIds = new ObservableCollection<int>(trackIds).ToRandomCollection();
         int trackId = randomizedTrackIds.FirstOrDefault();
         Track? track = trackId > 0 ? await _dataService.GetTrackById(trackId) : null;
-        Playlist = randomizedTrackIds.ToNavigableCollection();
+        var playlist = randomizedTrackIds.ToNavigableCollection();
+        if (playlist != null && playlist.Count > 0)
+        {
+            Playlist = playlist;
+        }
         return track;
     }
 
