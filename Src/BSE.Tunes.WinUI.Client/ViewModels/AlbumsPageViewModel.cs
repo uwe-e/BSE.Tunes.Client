@@ -17,7 +17,9 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         private readonly IImageService _imageService;
         private readonly INavigationService _navigationService;
         private readonly IResourceService _resourceService;
-        private readonly IMediaManager _mediaManager;
+        private readonly ISelectionStateStore _selectionStateStore;
+        private readonly RandomPlaybackService _randomPlaybackService;
+        private Genre _selectedGenre { get; set; } = default!;
         
         [ObservableProperty]
         internal partial FuncIncrementalLoadingCollection<CarouselItem> Items { get; set; } = default!;
