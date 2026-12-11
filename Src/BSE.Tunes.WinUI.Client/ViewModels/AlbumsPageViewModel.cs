@@ -1,7 +1,7 @@
-using BSE.Tunes.Shared.Services.Extensions;
 using BSE.Tunes.WinUI.Client.Collections;
 using BSE.Tunes.WinUI.Client.Contracts.Services;
 using BSE.Tunes.WinUI.Client.Models;
+using BSE.Tunes.WinUI.Client.Services;
 using BSE.Tunes.WinUI.Client.Views;
 using BSEtunes.Contracts.Enums;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -18,18 +18,18 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         private readonly INavigationService _navigationService;
         private readonly IResourceService _resourceService;
         private readonly IMediaManager _mediaManager;
-
+        
         [ObservableProperty]
         internal partial FuncIncrementalLoadingCollection<CarouselItem> Items { get; set; } = default!;
 
         [ObservableProperty]
-        private ObservableCollection<CarouselItem> _selectedItems = [];
+        public partial ObservableCollection<CarouselItem> SelectedItems { get; set; } = new ObservableCollection<CarouselItem>();
 
         [ObservableProperty]
-        private ObservableCollection<FlyoutItem> _genreItems = [];
+        public partial ObservableCollection<FlyoutItem> GenreItems { get; set; } = new ObservableCollection<FlyoutItem>();
 
         [ObservableProperty]
-        private Genre _selectedGenre = default!;
+        public partial FlyoutItem SelectedGenreItem { get; set; } = default!;
 
         public AlbumsPageViewModel(
             IDataService dataService,
@@ -37,13 +37,15 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
             IImageService imageService,
             INavigationService navigationService,
             IResourceService resourceService,
-            IMediaManager mediaManager) : base(messenger)
+            RandomPlaybackService randomPlaybackService,
+            ISelectionStateStore selectionStateStore) : base(messenger)
         {
             _dataService = dataService;
             _imageService = imageService;
             _navigationService = navigationService;
             _resourceService = resourceService;
-            _mediaManager = mediaManager;
+            _selectionStateStore = selectionStateStore;
+            _randomPlaybackService = randomPlaybackService;
             
             Initialize();
         }
@@ -52,17 +54,19 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         {
             IsBusy = true;
 
-            SelectedGenre = new Genre
+            _selectedGenre = new Genre
             {
                 Name = _resourceService.GetString("AlbumsPage_FilterPanel_AllGenres-Value")
             };
 
             try
             {
+                GenreItems.Clear();
+
                 GenreItems.Add(new FlyoutItem
                 {
-                    Text = SelectedGenre.Name,
-                    Data = SelectedGenre
+                    Text = _selectedGenre.Name,
+                    Data = _selectedGenre
                 });
 
                 var genres = await _dataService.GetAvailableGenresAsync();
@@ -81,7 +85,23 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                     }
                 }
 
-                await LoadAlbumsAsync(null);
+                SelectedGenreItem = GenreItems.First();
+                int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
+                if (selectedGenreId.HasValue)
+                {
+                    SelectedGenreItem = GenreItems.FirstOrDefault(g => g.Data is Genre genre && genre.Id == selectedGenreId.Value) ?? GenreItems.First();
+                    if (SelectedGenreItem.Data is Genre selectedGenre && selectedGenre.Id != selectedGenreId.Value)
+                    {
+                        await _selectionStateStore.SetSelectedGenreIdAsync(selectedGenre.Id);
+                    }
+                    if (_selectedGenre.Id != selectedGenreId.Value)
+                    {
+                        _selectedGenre = SelectedGenreItem.Data as Genre ?? _selectedGenre;
+                    }
+                }
+
+                //await _randomPlaybackService.RefreshAndPrepareInitialAsync(_selectedGenre.Id);
+                await LoadAlbumsAsync(_selectedGenre.Id == 0 ? null : _selectedGenre.Name);
             }
             finally
             {
@@ -146,14 +166,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         [RelayCommand]
         private async Task PlayRandomAsync()
         {
-            var trackIds = await _dataService.GetTrackIdsByGenre(SelectedGenre.Id == 0 ? null : SelectedGenre.Id);
-
-            if (trackIds is { Count: > 0 })
-            {
-                var tracks = new ObservableCollection<int>(trackIds).ToRandomCollection();
-                _mediaManager.Playlist = tracks.ToNavigableCollection();
-                await _mediaManager.PlayTracksAsync(PlayerMode.Random);
-            }
+            await _randomPlaybackService.PlayAsync();
         }
 
         [RelayCommand]
@@ -164,7 +177,10 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                 IsBusy = true;
                 try
                 {
-                    SelectedGenre = genre;
+                    _selectedGenre = genre;
+                    // Store the selected genre 
+                    await _selectionStateStore.SetSelectedGenreIdAsync(genre.Id);
+                    //await _randomPlaybackService.RefreshAndPrepareInitialAsync(genre.Id);
                     await LoadAlbumsAsync(genre.Id == 0 ? null : genre.Name);
                 }
                 finally

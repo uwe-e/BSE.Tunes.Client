@@ -1,22 +1,18 @@
-﻿using BSE.Tunes.Maui.Client.Events;
-using BSE.Tunes.Maui.Client.Services;
-using BSE.Tunes.Shared.Services.Extensions;
+﻿using BSE.Tunes.Maui.Client.Services;
 using BSE.Tunes.Shared.Services.Media;
-using System.Collections.ObjectModel;
 
 namespace BSE.Tunes.Maui.Client.ViewModels
 {
     public class RandomPlayerButtonViewModel : ViewModelBase
     {
-        private readonly IEventAggregator _eventAggregator;
         private readonly IMediaManager _mediaManager;
         private readonly IResourceService _resourceService;
         private readonly IDataService _dataService;
-        private ObservableCollection<int> _trackIds;
+        private readonly IPageDialogService _pageDialogService;
         private DelegateCommand _playRandomCommand;
         private string _text;
 
-        public DelegateCommand PlayRandomCommand => _playRandomCommand ??= new DelegateCommand(async() => await PlayRandomAsync(), CanPlayRandom);
+        public DelegateCommand PlayRandomCommand => _playRandomCommand ??= new DelegateCommand(async () => await PlayRandomAsync());
 
         public string Text
         {
@@ -31,15 +27,15 @@ namespace BSE.Tunes.Maui.Client.ViewModels
         }
 
         public RandomPlayerButtonViewModel(INavigationService navigationService,
-            IEventAggregator eventAggregator,
             IMediaManager mediaManager,
             IResourceService resourceService,
-            IDataService dataService) : base(navigationService)
+            IDataService dataService,
+            IPageDialogService pageDialogService) : base(navigationService)
         {
-            _eventAggregator = eventAggregator;
             _mediaManager = mediaManager;
             _resourceService = resourceService;
             _dataService = dataService;
+            _pageDialogService = pageDialogService;
 
             LoadData();
         }
@@ -51,24 +47,20 @@ namespace BSE.Tunes.Maui.Client.ViewModels
 
         private async Task LoadDataAsync()
         {
-            ObservableCollection<int> trackIds = new(
-                //When GetTrackIdsByGenre returns null, we fallback to an empty list
-                await _dataService.GetTrackIdsByGenre() ?? []
-            );
-            if (trackIds != null)
+            if (!_mediaManager.CanPlay() && await RefreshFilteredTracksAsync())
             {
-                _trackIds = trackIds.ToRandomCollection();
-                int trackId = _trackIds.FirstOrDefault();
-                if (trackId > 0)
+                try
                 {
-                    var track = await _dataService.GetTrackById(trackId);
-                    if (track != null)
-                    {
-                        _eventAggregator.GetEvent<TrackChangedEvent>().Publish(track);
-                    }
+                    await _mediaManager.PrepareInitialPlaylistAsync();
                 }
-                _mediaManager.Playlist = _trackIds.ToNavigableCollection();
-                PlayRandomCommand.RaiseCanExecuteChanged();
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex);
+                    await _pageDialogService.DisplayAlertAsync(
+                        _resourceService.GetString("RandomPlayback_Error_Title"),
+                        _resourceService.GetString("RandomPlayback_LoadError"),
+                        _resourceService.GetString("Dialog_Result_Ok"));
+                }
             }
             await LoadSystemInfo();
 
@@ -82,17 +74,31 @@ namespace BSE.Tunes.Maui.Client.ViewModels
                 _resourceService.GetString("HomePage_RandomPlayerButton_Button_Text"), countTracks);
         }
 
-        private bool CanPlayRandom()
+        private async Task<bool> RefreshFilteredTracksAsync()
         {
-            return _trackIds?.Count > 0;
+            try
+            {
+                return await _mediaManager.RefreshFilteredTracksAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                await _pageDialogService.DisplayAlertAsync(
+                    _resourceService.GetString("RandomPlayback_Error_Title"),
+                    _resourceService.GetString("RandomPlayback_LoadError"),
+                    _resourceService.GetString("Dialog_Result_Ok"));
+                return false;
+            }
         }
 
         private async Task PlayRandomAsync()
         {
-            _trackIds = _trackIds?.ToRandomCollection();
-            if (_trackIds != null)
+            if (await RefreshFilteredTracksAsync() && !await _mediaManager.PlayRandomAsync())
             {
-                await _mediaManager.PlayTracksAsync(new ObservableCollection<int>(_trackIds), PlayerMode.Random);
+                await _pageDialogService.DisplayAlertAsync(
+                    _resourceService.GetString("RandomPlayback_Empty_Title"),
+                    _resourceService.GetString("RandomPlayback_Empty"),
+                    _resourceService.GetString("Dialog_Result_Ok"));
             }
         }
     }

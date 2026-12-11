@@ -28,6 +28,7 @@ namespace BSE.Tunes.Maui.Client.ViewModels
         {
             _eventAggregator = eventAggregator;
             _dataService = dataService;
+            LoadCoverSource(CurrentTrack);
             _eventAggregator.GetEvent<TrackChangedEvent>().Subscribe(args => {
                 if (args is Track track)
                 {

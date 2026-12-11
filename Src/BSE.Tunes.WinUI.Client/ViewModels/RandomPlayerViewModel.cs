@@ -1,34 +1,28 @@
-﻿using BSE.Tunes.Shared.Services.Extensions;
-using BSE.Tunes.WinUI.Client.Messages;
+﻿using BSE.Tunes.WinUI.Client.Contracts.Services;
+using BSE.Tunes.WinUI.Client.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using System.Collections.ObjectModel;
 
 namespace BSE.Tunes.WinUI.Client.ViewModels
 {
     public partial class RandomPlayerViewModel : RefreshableViewModel
     {
         private readonly IDataService _dataService;
-        private readonly IMediaManager _mediaManager;
-        private readonly IMessenger _messenger;
-        private readonly Contracts.Services.IResourceService _resourceService;
-        private ObservableCollection<int> _trackIds;
-        
-        [ObservableProperty]
-        private string _text;
+        private readonly RandomPlaybackService _randomPlaybackService;
+        private readonly IResourceService _resourceService;
 
         [ObservableProperty]
-        private bool _isBusy;
+        public partial string Text { get; set; } = string.Empty;
 
         public RandomPlayerViewModel(
             IDataService dataService,
-            IMediaManager mediaManager,
+            RandomPlaybackService randomPlaybackService,
             IMessenger messenger,
-            Contracts.Services.IResourceService resourceService) : base(messenger)
+            IResourceService resourceService) : base(messenger)
         {
             _dataService = dataService;
-            _mediaManager = mediaManager;
+            _randomPlaybackService = randomPlaybackService;
             _resourceService = resourceService;
 
             Initialize();
@@ -39,27 +33,8 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         {
             IsBusy = true;
 
-            ObservableCollection<int> trackIds = new(
-                await _dataService.GetTrackIdsByGenre() ?? []
-            );
-            if (trackIds != null)
-            {
-                _trackIds = trackIds.ToRandomCollection();
-                int trackId = _trackIds.FirstOrDefault();
-                if (trackId > 0)
-                {
-                    var track = await _dataService.GetTrackById(trackId);
-                    if (track != null)
-                    {
-                        Messenger.Send(new TrackChangedMessage(track));
-                    }
-                }
-                _mediaManager.Playlist = _trackIds.ToNavigableCollection();
-            }
-
+            await _randomPlaybackService.InitializeAsync();
             await LoadSystemInfo();
-
-            ButtonPlayRandomCommand?.NotifyCanExecuteChanged();
 
             IsBusy = false;
 
@@ -72,19 +47,10 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                 _resourceService.GetString("MainPage_RandomPlayer_Button_Text"), countTracks);
         }
 
-        private bool CanPlayRandom()
-        {
-            return _trackIds?.Count > 0;
-        }
-
-        [RelayCommand(CanExecute = nameof(CanPlayRandom))]
+        [RelayCommand]
         private async Task ButtonPlayRandomAsync()
         {
-            _trackIds = _trackIds?.ToRandomCollection();
-            if (_trackIds != null)
-            {
-                await _mediaManager.PlayTracksAsync(new ObservableCollection<int>(_trackIds), PlayerMode.Random);
-            }
+            await _randomPlaybackService.PlayAsync();
         }
     }
 }

@@ -280,8 +280,8 @@
     <value>Suchen</value>
   </data>
   <data name="ServiceEndpointPageViewModel_NotAvailableExceptionMessage" xml:space="preserve">
-    <value>Der Webserver ist momentan nicht erreichbar oder Sie haben die Adresse falsch eingegeben.
-Falls die Adresse korrekt ist, versuchen Sie es später erneut.</value>
+    <value>Der Webserver ist momentan nicht erreichbar oder Du hast die Adresse falsch eingegeben.
+Falls die Adresse korrekt ist, versuche es später erneut.</value>
   </data>
   <data name="ServiceEndpointSettingsPage_ActionSheet_Title" xml:space="preserve">
     <value>Willst du die Adresse dieses BSETunes löschen?</value>
@@ -339,5 +339,17 @@ Falls die Adresse korrekt ist, versuchen Sie es später erneut.</value>
   </data>
   <data name="TrackSearchResultsPage_Title" xml:space="preserve">
     <value>Titel</value>
+  </data>
+  <data name="RandomPlayback_Error_Title" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="RandomPlayback_LoadError" xml:space="preserve">
+    <value>Die Titel konnten nicht geladen werden. Bitte versuche es erneut.</value>
+  </data>
+  <data name="RandomPlayback_Empty_Title" xml:space="preserve">
+    <value>Keine Titel</value>
+  </data>
+  <data name="RandomPlayback_Empty" xml:space="preserve">
+    <value>Es sind keine Titel zur Wiedergabe vorhanden.</value>
   </data>
 </root>

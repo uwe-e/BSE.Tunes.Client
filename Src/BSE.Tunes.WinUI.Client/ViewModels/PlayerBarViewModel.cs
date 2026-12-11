@@ -1,4 +1,6 @@
-﻿using BSE.Tunes.WinUI.Client.Messages;
+﻿using BSE.Tunes.WinUI.Client.Contracts.Services;
+using BSE.Tunes.WinUI.Client.Messages;
+using BSE.Tunes.WinUI.Client.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -13,7 +15,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         private readonly IImageService _imageService;
         private readonly IMediaManager _mediaManager;
         private readonly IMessenger _messenger;
-
+        private readonly RandomPlaybackService _randomPlaybackService;
         [ObservableProperty]
         private BitmapImage? _coverSource;
 
@@ -42,16 +44,22 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
             IDataService dataService,
             IImageService imageService,
             IMediaManager mediaManager,
-            IMessenger messenger)
+            IMessenger messenger,
+            RandomPlaybackService randomPlaybackService)
         {
             _dataService = dataService;
             _imageService = imageService;
             _mediaManager = mediaManager;
             _mediaManager.MediaStateChanged += HandleMediaManagerMediaStateChanged;
             _mediaManager.PlayerStateChanged += HandleMediaManagerPlayerStateChanged;
+            _mediaManager.InitialTrackPrepared += HandleInitialTrackPrepared;
             _mediaManager.PlaylistCollectionChanged += HandlePlaylistCollectionChanged;
+            if (_mediaManager.CurrentTrack != null)
+            {
+                HandleInitialTrackPrepared(_mediaManager.CurrentTrack);
+            }
             _messenger = messenger;
-
+            _randomPlaybackService = randomPlaybackService;
             _messenger.Register<PlayerBarViewModel, TrackChangedMessage>(this, (r, m) =>
             {
                 if (m.Track != null)
@@ -101,6 +109,13 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
             UpdateNavigationButtonStates();
         }
 
+        private void HandleInitialTrackPrepared(Track track)
+        {
+            CurrentTrack = track;
+            LoadCoverSource(track);
+            UpdateNavigationButtonStates();
+        }
+
         /// <summary>
         /// Handle the MediaStateChanged event from the media manager. When a new track is opened, update the current track and cover source.
         /// </summary>
@@ -141,13 +156,19 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         }
 
         [RelayCommand]
+        private async Task PlayRandomAsync()
+        {
+            await _randomPlaybackService.PlayAsync();
+        }
+
+        [RelayCommand]
         private void Play()
         {
             if (_mediaManager.PlayerState is PlayerState.Closed or PlayerState.Stopped)
             {
                 if (_mediaManager.CanPlay())
                 {
-                    _ = _mediaManager.PlayTracksAsync(PlayerMode.Playlist);
+                    _ = _mediaManager.PlayTracksAsync(_mediaManager.PlayerMode);
                 }
             }
             else if (_mediaManager.PlayerState == PlayerState.Paused)

@@ -61,6 +61,7 @@ public partial class App : Application
             // Services
             services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
             services.AddSingleton<ILocalSettingsService, LocalSettingsService>();
+            services.AddSingleton<ISelectionStateStore, SelectionStateStore>();
             services.AddSingleton<IThemeSelectorService, ThemeSelectorService>();
             services.AddTransient<INavigationViewService, NavigationViewService>();
             services.AddSingleton<IVersionService, VersionService>();
@@ -76,6 +77,7 @@ public partial class App : Application
             services.AddSingleton<IMediaService, MediaService>();
             services.AddSingleton<IMediaManager, MediaManager>();
             services.AddSingleton<ITimerService, TimerService>();
+            services.AddSingleton<RandomPlaybackService>();
 
 
             // Shared Services from BSE.Tunes.Shared.Services

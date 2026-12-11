@@ -7,7 +7,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels;
 public abstract partial class RefreshableViewModel : ObservableRecipient
 {
     [ObservableProperty]
-    private bool _isBusy;
+    public partial bool IsBusy {get; set; } = false;
 
     protected RefreshableViewModel(IMessenger messenger) : base(messenger)
     {

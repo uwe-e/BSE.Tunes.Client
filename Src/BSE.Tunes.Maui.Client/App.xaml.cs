@@ -8,7 +8,10 @@ namespace BSE.Tunes.Maui.Client
         public App()
         {
             InitializeComponent();
-            
+
+            // The app should always start in dark mode, as the tabbedpage is designed for dark mode.
+            UserAppTheme = AppTheme.Dark;
+
             _eventAggregator = ContainerLocator.Current.Resolve<IEventAggregator>();
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         }

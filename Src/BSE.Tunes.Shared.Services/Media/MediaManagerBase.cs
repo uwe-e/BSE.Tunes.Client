@@ -18,9 +18,15 @@ public abstract class MediaManagerBase : IMediaManager
     private double _oldProgress;
     private NavigableCollection<int> _playlist;
     private bool _hasTriggeredPrefetch;
+    private readonly object _filteredTracksLock = new();
+    private IReadOnlyList<int> _filteredTrackIds = Array.AsReadOnly(Array.Empty<int>());
+    private long _filteredTracksVersion;
+    private int? _requestedGenreId;
+    private Task<bool>? _filteredTracksRequest;
 
     public event Action<PlayerState> PlayerStateChanged;
     public event Action<MediaState> MediaStateChanged;
+    public event Action<Track> InitialTrackPrepared;
     public event NotifyCollectionChangedEventHandler PlaylistCollectionChanged;
 
     public NavigableCollection<int> Playlist
@@ -51,6 +57,17 @@ public abstract class MediaManagerBase : IMediaManager
     public PlayerState PlayerState { get; private set; } = PlayerState.Closed;
 
     public Track CurrentTrack { get; private set; }
+
+    public IReadOnlyList<int> FilteredTrackIds
+    {
+        get
+        {
+            lock (_filteredTracksLock)
+            {
+                return _filteredTrackIds;
+            }
+        }
+    }
 
     protected MediaManagerBase(
         IDataService dataService,
@@ -85,6 +102,88 @@ public abstract class MediaManagerBase : IMediaManager
     public void Play()
     {
         _mediaService.Play();
+    }
+
+    public Task<bool> RefreshFilteredTracksAsync(int? genreId = null)
+    {
+        lock (_filteredTracksLock)
+        {
+            if (_filteredTracksRequest is { IsCompleted: false } && _requestedGenreId == genreId)
+            {
+                return _filteredTracksRequest;
+            }
+
+            long version = ++_filteredTracksVersion;
+            _requestedGenreId = genreId;
+            _filteredTrackIds = Array.AsReadOnly(Array.Empty<int>());
+            _filteredTracksRequest = LoadFilteredTracksAsync(genreId, version);
+            return _filteredTracksRequest;
+        }
+    }
+
+    private async Task<bool> LoadFilteredTracksAsync(int? genreId, long version)
+    {
+        IList<int> trackIds = await _dataService.GetTrackIdsByGenre(genreId)
+            ?? throw new InvalidOperationException("The filtered track list could not be loaded.");
+        var snapshot = Array.AsReadOnly(trackIds.ToArray());
+
+        lock (_filteredTracksLock)
+        {
+            if (version != _filteredTracksVersion)
+            {
+                return false;
+            }
+
+            _filteredTrackIds = snapshot;
+            return true;
+        }
+    }
+
+    public async Task PrepareInitialPlaylistAsync()
+    {
+        int[] trackIds;
+        long version;
+        lock (_filteredTracksLock)
+        {
+            if (Playlist != null || _filteredTrackIds.Count == 0)
+            {
+                return;
+            }
+
+            version = _filteredTracksVersion;
+            trackIds = _filteredTrackIds.ToArray();
+        }
+
+        Track track = await _dataService.GetTrackById(trackIds[0])
+            ?? throw new InvalidOperationException("The initial track could not be loaded.");
+
+        lock (_filteredTracksLock)
+        {
+            if (Playlist != null || version != _filteredTracksVersion)
+            {
+                return;
+            }
+
+            Random.Shared.Shuffle(trackIds.AsSpan(1));
+            Playlist = new ObservableCollection<int>(trackIds).ToNavigableCollection();
+            PlayerMode = PlayerMode.Random;
+            CurrentTrack = track;
+        }
+
+        InitialTrackPrepared?.Invoke(track);
+    }
+
+    public async Task<bool> PlayRandomAsync()
+    {
+        int[] trackIds = FilteredTrackIds.ToArray();
+        if (trackIds.Length == 0)
+        {
+            return false;
+        }
+
+        Random.Shared.Shuffle(trackIds);
+        await PlayTracksAsync(new ObservableCollection<int>(trackIds), PlayerMode.Random);
+        return true;
     }
 
     public async Task PlayTracksAsync(PlayerMode playerMode)
