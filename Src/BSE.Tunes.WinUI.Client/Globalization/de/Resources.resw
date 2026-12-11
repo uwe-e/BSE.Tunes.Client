@@ -432,4 +432,8 @@
   <data name="PersonalizationSettingsPage_Theme_Default.Content" xml:space="preserve">
     <value>Einstellungen von Windows</value>
   </data>
+  <data name="RandomPlayback_Error_Title" xml:space="preserve"><value>Fehler</value></data>
+  <data name="RandomPlayback_LoadError" xml:space="preserve"><value>Die gefilterten Titel konnten nicht geladen werden. Bitte versuche es erneut.</value></data>
+  <data name="RandomPlayback_Empty_Title" xml:space="preserve"><value>Keine Titel</value></data>
+  <data name="RandomPlayback_Empty" xml:space="preserve"><value>Für das ausgewählte Genre sind keine Titel vorhanden.</value></data>
 </root>

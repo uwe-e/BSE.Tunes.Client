@@ -1,5 +1,5 @@
 ﻿using BSE.Tunes.WinUI.Client.Contracts.Services;
-using BSE.Tunes.WinUI.Client.Messages;
+using BSE.Tunes.WinUI.Client.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -9,8 +9,7 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
     public partial class RandomPlayerViewModel : RefreshableViewModel
     {
         private readonly IDataService _dataService;
-        private readonly IMediaManager _mediaManager;
-        private readonly ISelectionStateStore _selectionStateStore;
+        private readonly RandomPlaybackService _randomPlaybackService;
         private readonly IResourceService _resourceService;
 
         [ObservableProperty]
@@ -18,14 +17,12 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
 
         public RandomPlayerViewModel(
             IDataService dataService,
-            IMediaManager mediaManager,
+            RandomPlaybackService randomPlaybackService,
             IMessenger messenger,
-            ISelectionStateStore selectionStateStore,
             IResourceService resourceService) : base(messenger)
         {
             _dataService = dataService;
-            _mediaManager = mediaManager;
-            _selectionStateStore = selectionStateStore;
+            _randomPlaybackService = randomPlaybackService;
             _resourceService = resourceService;
 
             Initialize();
@@ -36,17 +33,8 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
         {
             IsBusy = true;
 
-            int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
-
-            Track? track = await _mediaManager.LoadRandomPlaylistAsync(selectedGenreId == 0 ? null : selectedGenreId);
-            if (track != null)
-            {
-                Messenger.Send(new TrackChangedMessage(track));
-            }
-
+            await _randomPlaybackService.InitializeAsync();
             await LoadSystemInfo();
-
-            ButtonPlayRandomCommand?.NotifyCanExecuteChanged();
 
             IsBusy = false;
 
@@ -59,19 +47,10 @@ namespace BSE.Tunes.WinUI.Client.ViewModels
                 _resourceService.GetString("MainPage_RandomPlayer_Button_Text"), countTracks);
         }
 
-        private bool CanPlayRandom()
-        {
-            return _mediaManager.CanPlay();
-        }
-
-        [RelayCommand(CanExecute = nameof(CanPlayRandom))]
+        [RelayCommand]
         private async Task ButtonPlayRandomAsync()
         {
-            int? selectedGenreId = await _selectionStateStore.GetSelectedGenreIdAsync();
-            if (await _mediaManager.LoadRandomPlaylistAsync(selectedGenreId == 0 ? null : selectedGenreId) is not null)
-            {
-                await _mediaManager.PlayRandomAsync();
-            }
+            await _randomPlaybackService.PlayAsync();
         }
     }
 }

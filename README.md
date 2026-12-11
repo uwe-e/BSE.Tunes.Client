@@ -38,6 +38,7 @@ The solution `BSE.Tunes.Client.sln` currently contains these projects:
 - Features and reusable logic have been extracted into `BSE.Tunes.Shared.Services`.
 - Both app clients consume shared contracts and shared services.
 - Platform-specific concerns (app startup, settings persistence, media implementation, UI controls) stay in each app project.
+- The media manager keeps filtered library track IDs separately from the active playback queue. On startup, the first filtered track is shown in the player and prepared for playback, followed by the remaining tracks in random order. Refreshing a genre does not change an existing queue; starting randomized playback refreshes the source and replaces the queue with a freshly shuffled copy. Playback stops at the end of that queue. In MAUI, random playback currently uses the entire library; WinUI also offers genre selection.
 
 ## Requirements
 

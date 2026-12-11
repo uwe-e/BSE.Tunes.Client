@@ -54,7 +54,9 @@ namespace BSE.Tunes.Maui.Client.ViewModels
             _mediaManager = mediaManager;
             _mediaManager.PlayerStateChanged += OnPlayerStateChanged;
             _mediaManager.MediaStateChanged += OnMediaStateChanged;
+            _mediaManager.InitialTrackPrepared += OnInitialTrackPrepared;
             _mediaManager.PlaylistCollectionChanged += OnPlaylistCollectionChanged;
+            CurrentTrack = _mediaManager.CurrentTrack;
 
             _eventAggregator.GetEvent<MediaProgressChangedEvent>().Subscribe((progress) =>
             {
@@ -70,6 +72,14 @@ namespace BSE.Tunes.Maui.Client.ViewModels
 
         protected virtual void OnTrackChanged(Track track)
         {
+        }
+
+        private void OnInitialTrackPrepared(Track track)
+        {
+            CurrentTrack = track;
+            PlayNextCommand.RaiseCanExecuteChanged();
+            PlayPreviousCommand.RaiseCanExecuteChanged();
+            OnTrackChanged(track);
         }
 
         private void OnMediaStateChanged(MediaState state)
@@ -105,7 +115,7 @@ namespace BSE.Tunes.Maui.Client.ViewModels
                 case PlayerState.Stopped:
                     if (_mediaManager.CanPlay())
                     {
-                        await _mediaManager.PlayTracksAsync(PlayerMode.Playlist);
+                        await _mediaManager.PlayTracksAsync(_mediaManager.PlayerMode);
                     }
                     break;
                 case PlayerState.Paused:

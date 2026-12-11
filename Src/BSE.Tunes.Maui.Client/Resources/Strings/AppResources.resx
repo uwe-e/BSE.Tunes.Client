@@ -340,4 +340,8 @@ If the address is correct, please try again later.</value>
   <data name="TrackSearchResultsPage_Title" xml:space="preserve">
     <value>Songs</value>
   </data>
+  <data name="RandomPlayback_Error_Title" xml:space="preserve"><value>Error</value></data>
+  <data name="RandomPlayback_LoadError" xml:space="preserve"><value>Could not load the tracks. Please try again.</value></data>
+  <data name="RandomPlayback_Empty_Title" xml:space="preserve"><value>No tracks</value></data>
+  <data name="RandomPlayback_Empty" xml:space="preserve"><value>There are no tracks to play.</value></data>
 </root>

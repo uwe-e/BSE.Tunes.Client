@@ -19,7 +19,7 @@ namespace BSE.Tunes.Maui.Client.Resources.Strings {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class AppResources {
@@ -489,6 +489,42 @@ namespace BSE.Tunes.Maui.Client.Resources.Strings {
         internal static string PlaylistsPage_Title {
             get {
                 return ResourceManager.GetString("PlaylistsPage_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are no tracks to play..
+        /// </summary>
+        internal static string RandomPlayback_Empty {
+            get {
+                return ResourceManager.GetString("RandomPlayback_Empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No tracks.
+        /// </summary>
+        internal static string RandomPlayback_Empty_Title {
+            get {
+                return ResourceManager.GetString("RandomPlayback_Empty_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error.
+        /// </summary>
+        internal static string RandomPlayback_Error_Title {
+            get {
+                return ResourceManager.GetString("RandomPlayback_Error_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not load the tracks. Please try again..
+        /// </summary>
+        internal static string RandomPlayback_LoadError {
+            get {
+                return ResourceManager.GetString("RandomPlayback_LoadError", resourceCulture);
             }
         }
         

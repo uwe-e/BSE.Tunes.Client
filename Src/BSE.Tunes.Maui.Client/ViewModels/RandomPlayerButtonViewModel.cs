@@ -1,19 +1,18 @@
-﻿using BSE.Tunes.Maui.Client.Events;
-using BSE.Tunes.Maui.Client.Services;
+﻿using BSE.Tunes.Maui.Client.Services;
 using BSE.Tunes.Shared.Services.Media;
 
 namespace BSE.Tunes.Maui.Client.ViewModels
 {
     public class RandomPlayerButtonViewModel : ViewModelBase
     {
-        private readonly IEventAggregator _eventAggregator;
         private readonly IMediaManager _mediaManager;
         private readonly IResourceService _resourceService;
         private readonly IDataService _dataService;
+        private readonly IPageDialogService _pageDialogService;
         private DelegateCommand _playRandomCommand;
         private string _text;
 
-        public DelegateCommand PlayRandomCommand => _playRandomCommand ??= new DelegateCommand(async() => await PlayRandomAsync(), CanPlayRandom);
+        public DelegateCommand PlayRandomCommand => _playRandomCommand ??= new DelegateCommand(async () => await PlayRandomAsync());
 
         public string Text
         {
@@ -28,15 +27,15 @@ namespace BSE.Tunes.Maui.Client.ViewModels
         }
 
         public RandomPlayerButtonViewModel(INavigationService navigationService,
-            IEventAggregator eventAggregator,
             IMediaManager mediaManager,
             IResourceService resourceService,
-            IDataService dataService) : base(navigationService)
+            IDataService dataService,
+            IPageDialogService pageDialogService) : base(navigationService)
         {
-            _eventAggregator = eventAggregator;
             _mediaManager = mediaManager;
             _resourceService = resourceService;
             _dataService = dataService;
+            _pageDialogService = pageDialogService;
 
             LoadData();
         }
@@ -48,13 +47,21 @@ namespace BSE.Tunes.Maui.Client.ViewModels
 
         private async Task LoadDataAsync()
         {
-            Track track = await _mediaManager.LoadRandomPlaylistAsync();
-            if (track != null)
+            if (!_mediaManager.CanPlay() && await RefreshFilteredTracksAsync())
             {
-                _eventAggregator.GetEvent<TrackChangedEvent>().Publish(track);
+                try
+                {
+                    await _mediaManager.PrepareInitialPlaylistAsync();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex);
+                    await _pageDialogService.DisplayAlertAsync(
+                        _resourceService.GetString("RandomPlayback_Error_Title"),
+                        _resourceService.GetString("RandomPlayback_LoadError"),
+                        _resourceService.GetString("Dialog_Result_Ok"));
+                }
             }
-
-            PlayRandomCommand.RaiseCanExecuteChanged();
             await LoadSystemInfo();
 
             IsBusy = false;
@@ -67,16 +74,31 @@ namespace BSE.Tunes.Maui.Client.ViewModels
                 _resourceService.GetString("HomePage_RandomPlayerButton_Button_Text"), countTracks);
         }
 
-        private bool CanPlayRandom()
+        private async Task<bool> RefreshFilteredTracksAsync()
         {
-            return _mediaManager.CanPlay();
+            try
+            {
+                return await _mediaManager.RefreshFilteredTracksAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                await _pageDialogService.DisplayAlertAsync(
+                    _resourceService.GetString("RandomPlayback_Error_Title"),
+                    _resourceService.GetString("RandomPlayback_LoadError"),
+                    _resourceService.GetString("Dialog_Result_Ok"));
+                return false;
+            }
         }
 
         private async Task PlayRandomAsync()
         {
-            if (await _mediaManager.LoadRandomPlaylistAsync() is not null)
+            if (await RefreshFilteredTracksAsync() && !await _mediaManager.PlayRandomAsync())
             {
-                await _mediaManager.PlayRandomAsync();
+                await _pageDialogService.DisplayAlertAsync(
+                    _resourceService.GetString("RandomPlayback_Empty_Title"),
+                    _resourceService.GetString("RandomPlayback_Empty"),
+                    _resourceService.GetString("Dialog_Result_Ok"));
             }
         }
     }

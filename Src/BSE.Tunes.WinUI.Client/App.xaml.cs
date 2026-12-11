@@ -77,6 +77,7 @@ public partial class App : Application
             services.AddSingleton<IMediaService, MediaService>();
             services.AddSingleton<IMediaManager, MediaManager>();
             services.AddSingleton<ITimerService, TimerService>();
+            services.AddSingleton<RandomPlaybackService>();
 
 
             // Shared Services from BSE.Tunes.Shared.Services
