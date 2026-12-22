@@ -1,96 +1,117 @@
 # BSEtunes Client
 
+BSEtunes is a private music streaming system — our own "neighborhood Spotify."
+
+This repository contains its client applications and shared client-side services.
+
+Connect to a configured BSEtunes server to browse your music collection and
+play individual tracks, albums, playlists, or a randomized selection.
+
 This repository contains the modern BSEtunes client applications and shared client-side infrastructure for the BSE system (our private "neighborhood Spotify").
 
 You can play single tracks, full albums, playlists, and randomized music from your configured BSEtunes server.
 
-![BSEtunes](docs/images/bsetunes_android_animation.gif/)
+![BSEtunes on Android](docs/images/bsetunes_android_animation.gif/)
 
-## Clients
+## Features
+
+- Browse and play albums, tracks, and playlists.
+- Search the music library.
+- Create and manage playlists.
+- Play a randomized selection of tracks.
+- Filter albums by genre.
+- Use English or German localization.
+
+The WinUI client also supports genre selection for random playback. The MAUI
+client currently selects random tracks from the entire library.
+
+## Client applications
 
 ### .NET MAUI client
-Cross-platform client for Android, iOS, and Windows.
+
+The cross-platform client runs on Android and iOS.
 
 ![BSEtunes Android Homescreen](/docs/images/android-tabled-home-screen-800.jpg)
 
 ![BSEtunes iOS Homescreen](/docs/images/ios-responsivity.gif)
 
 ### WinUI client
-Native Windows desktop client (`BSE.Tunes.WinUI.Client`) based on WinUI and Windows App SDK.
+
+The native Windows desktop client is built with WinUI 3 and the Windows App
+SDK. It includes album and track search, playlist management, playback
+controls, and genre-filtered random playback.
 
 ![BSEtunes Windows Client](/docs/images/BSEtunes.WinUI-Client.gif)
 
+## Access and authentication
+
+A configured BSEtunes server and a user account are required. Anonymous access
+and in-app registration are not available. Accounts are created by the server
+operator.
+
 ## Solution structure
 
-The solution `BSE.Tunes.Client.sln` currently contains these projects:
+| Project | Purpose |
+|---|---|
+| `BSE.Tunes.Maui.Client` | Cross-platform MAUI application and platform-specific integration |
+| `BSE.Tunes.WinUI.Client` | Native Windows desktop application |
+| `BSE.Tunes.Shared.Services` | Shared services, models, media abstractions, and authentication and data-access logic |
+| `BSE.Tunes.MediaExtensions` | MAUI media support based on MediaElement |
 
-| Project | Type | Purpose |
-|---|---|---|
-| `Src/BSE.Tunes.Maui.Client` | App (.NET MAUI) | Cross-platform BSEtunes client UI and platform-specific startup/integration |
-| `Src/BSE.Tunes.WinUI.Client` | App (WinUI 3) | Native Windows desktop BSEtunes client |
-| `Src/BSE.Tunes.Shared.Services` | Class library | Shared services, models, media abstractions, data/authentication flow, extensions |
-| `Src/BSE.Tunes.MediaExtensions` | Class library (.NET MAUI) | MediaElement-related cross-platform media support used by MAUI |
-| `../BSE.Maui/src/BSE.Maui.Controls` | External project reference | Reused MAUI controls |
-| `../../ASP.Net/BSEtunes/src/BSEtunes.Contracts` | External project reference | Shared DTO/contracts used by backend and clients |
-
-## Architecture notes
-
-- Features and reusable logic have been extracted into `BSE.Tunes.Shared.Services`.
-- Both app clients consume shared contracts and shared services.
-- Platform-specific concerns (app startup, settings persistence, media implementation, UI controls) stay in each app project.
-- The media manager keeps filtered library track IDs separately from the active playback queue. On startup, the first filtered track is shown in the player and prepared for playback, followed by the remaining tracks in random order. Refreshing a genre does not change an existing queue; starting randomized playback refreshes the source and replaces the queue with a freshly shuffled copy. Playback stops at the end of that queue. In MAUI, random playback currently uses the entire library; WinUI also offers genre selection.
+The applications also reference projects from the **BSE.Maui** and
+**BSEtunes** repositories. Both clients use shared services and contracts,
+while platform-specific UI, settings, and media implementations remain in
+their respective application projects.
 
 ## Requirements
 
-- Visual Studio 2026 (or compatible) with:
-  - .NET MAUI workload (for `BSE.Tunes.Maui.Client`)
-  - Windows App SDK / WinUI tooling (for `BSE.Tunes.WinUI.Client`)
-- .NET SDKs required by the projects (`net8.0`, `net9.0`, `net10.0-windows`)
-- Local availability of the referenced sibling repositories/paths:
-  - `../BSE.Maui/...`
-  - `../../ASP.Net/BSEtunes/...`
+- Visual Studio 2026 or a compatible development environment.
+- The .NET SDK specified in `global.json`.
+- The .NET MAUI workload for the MAUI client.
+- Windows App SDK and WinUI tooling for the Windows client.
+- The referenced **BSE.Maui** and **BSEtunes** repositories at the paths
+  expected by the project references.
+- A reachable BSEtunes server and an account provisioned by its operator.
+
+The application projects target .NET 10. The shared services project also
+targets .NET 8 and .NET 9.
 
 ## Build and run
 
-1. Open `BSE.Tunes.Client.sln` in Visual Studio.
-2. Restore NuGet packages.
-3. Select startup project:
-   - `BSE.Tunes.Maui.Client` for Android/iOS/Windows MAUI
-   - `BSE.Tunes.WinUI.Client` for Windows desktop
-4. Run with `Debug` configuration.
-
-## Authentication and access
-
-For legal and operational reasons (copyright, server load, bandwidth), anonymous access is not supported.
-
-- Login is required.
-- User registration is not available in the app.
-- Accounts are created by the BSEtunes server operator.
-
-## Localization
-
-The clients currently support:
-
-- German
-- English
+1. Place the BSE.Maui and BSEtunes repositories where the project references
+   expect them, or update those references for your local setup.
+2. Open `BSE.Tunes.Client.sln` in Visual Studio.
+3. Restore the NuGet packages.
+4. Choose a startup project:
+   - **BSE.Tunes.Maui.Client** for Android or iOS apps.
+   - **BSE.Tunes.WinUI.Client** for the native Windows desktop app.
+5. Select the target device or platform and run the application.
+6. Configure the BSEtunes server endpoint and sign in with an account provided
+   by the server operator.
 
 ## Key libraries
 
 ### MAUI client
-- [Prism.DryIoc.Maui](https://prismlibrary.com) - MVVM and navigation framework
-- [Microsoft.Maui.Graphics.Skia](https://github.com/dotnet/maui) - cross-platform 2D graphics support
-- [FFImageLoading.Maui](https://github.com/microspaze/FFImageLoading.Maui) - image loading/caching
-- [CommunityToolkit.Maui.MediaElement](https://github.com/CommunityToolkit/Maui) - audio/video playback control
+
+- [Prism.DryIoc.Maui](https://prismlibrary.com) — MVVM and navigation
+- [Microsoft.Maui.Graphics.Skia](https://github.com/dotnet/maui) —
+  cross-platform graphics support
+- [FFImageLoading.Maui](https://github.com/microspaze/FFImageLoading.Maui) —
+  image loading and caching
+- [CommunityToolkit.Maui.MediaElement](https://github.com/CommunityToolkit/Maui) —
+  media playback
 
 ### WinUI client
+
 - [Windows App SDK](https://learn.microsoft.com/windows/apps/windows-app-sdk/)
 - [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/)
 - [WinUIEx](https://github.com/dotMorten/WinUIEx)
 
-## BSE system landscape
+## The BSE ecosystem
 
-The complete BSE ecosystem consists of:
-
-- **BSEadmin**: Windows client to administrate music content https://github.com/uwe-e/windows.forms
-- **BSE.Identity**: Blazor Server implementation with Fluent UI Blazor components of a Microsoft.AspNetCore.Identity User Management application. https://github.com/uwe-e/BSE.Identity
-- **BSEtunes Web API**: self-hosted music streaming backend built with ASP.NET Core 9. https://github.com/uwe-e/BSEtunes
+- [BSEadmin](https://github.com/uwe-e/windows.forms) — Windows application
+  for administering music content.
+- [BSE.Identity](https://github.com/uwe-e/BSE.Identity) — user management
+  application built with Blazor Server and Fluent UI Blazor.
+- [BSEtunes Web API](https://github.com/uwe-e/BSEtunes) — self-hosted music
+  streaming backend.
